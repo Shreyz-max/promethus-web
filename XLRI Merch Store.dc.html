@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<helmet>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    body { margin: 0; background: #faf7f2; font-family: 'Inter', Helvetica, Arial, sans-serif; color: #201a1a; }
+    a { color: #6e1423; text-decoration: none; }
+    a:hover { color: #57101c; text-decoration: underline; }
+    * { box-sizing: border-box; }
+    ::-webkit-scrollbar { width: 8px; }
+  </style>
+</helmet>
+
+<div style="min-height:100vh;display:flex;flex-direction:column;">
+
+  <!-- HEADER -->
+  <header style="display:flex;align-items:center;justify-content:space-between;padding:16px 32px;background:#26203a;background:#6e1423;color:#fff;position:sticky;top:0;z-index:50;">
+    <div style="display:flex;align-items:center;gap:14px;cursor:pointer;" onClick="{{ goToCatalog }}">
+      <div style="width:36px;height:36px;border-radius:8px;background:#b8862c;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:600;font-size:18px;color:#3a2a08;">X</div>
+      <div style="font-family:'Fraunces',serif;font-weight:600;font-size:20px;letter-spacing:0.3px;">XLRI Merch Store</div>
+    </div>
+    <sc-if value="{{ isStudentFacing }}" hint-placeholder-val="{{ true }}">
+      <nav style="display:flex;align-items:center;gap:24px;font-size:14px;font-weight:500;">
+        <a href="#" onClick="{{ goToCatalog }}" style="color:#f4e9dc;">Shop</a>
+        <a href="#" onClick="{{ goToOrders }}" style="color:#f4e9dc;">My Orders</a>
+        <a href="#" onClick="{{ goToWishlist }}" style="color:#f4e9dc;">Wishlist · {{ wishlistCount }}</a>
+        <div onClick="{{ goToCart }}" style="position:relative;cursor:pointer;display:flex;align-items:center;gap:6px;background:#57101c;padding:8px 14px;border-radius:20px;">
+          <span style="font-size:14px;">🛍</span>
+          <span style="font-size:13px;font-weight:600;">Cart · {{ cartCount }}</span>
+        </div>
+        <sc-if value="{{ hasStudent }}" hint-placeholder-val="{{ false }}">
+          <span style="font-size:13px;color:#e8d6c2;">{{ studentLabel }}</span>
+        </sc-if>
+        <a href="#" onClick="{{ goToAdmin }}" style="color:#c9a469;font-size:13px;border-left:1px solid #8a3242;padding-left:16px;">Admin view</a>
+      </nav>
+    </sc-if>
+    <sc-if value="{{ isAdminFacing }}" hint-placeholder-val="{{ false }}">
+      <nav style="display:flex;align-items:center;gap:18px;font-size:14px;font-weight:500;">
+        <span style="font-size:13px;color:#e8d6c2;">Store Admin Console</span>
+        <a href="#" onClick="{{ goToCatalog }}" style="color:#c9a469;font-size:13px;border-left:1px solid #8a3242;padding-left:16px;">Exit admin view</a>
+      </nav>
+    </sc-if>
+  </header>
+
+  <!-- TOAST -->
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;bottom:24px;right:24px;background:#201a1a;color:#fff;padding:12px 20px;border-radius:8px;font-size:14px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:200;">{{ toast }}</div>
+  </sc-if>
+
+  <main style="flex:1;">
+
+  <!-- ============ LOGIN ============ -->
+  <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ true }}">
+    <section data-screen-label="Login / ID Verification" style="max-width:420px;margin:64px auto;padding:0 24px;">
+      <div style="background:#fff;border:1px solid #e5ddd2;border-radius:12px;padding:36px 32px;">
+        <div style="font-family:'Fraunces',serif;font-weight:600;font-size:24px;margin-bottom:6px;">Welcome back</div>
+        <div style="font-size:14px;color:#6b6055;margin-bottom:24px;line-height:1.5;">Sign in with your institute email to shop. This keeps the store limited to XLRI students &amp; staff and prevents outside orders.</div>
+
+        <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">Full name</label>
+        <input value="{{ loginName }}" onChange="{{ onLoginNameChange }}" placeholder="e.g. Ananya Sharma" style="width:100%;padding:11px 12px;border:1px solid #d9cfc1;border-radius:7px;font-size:14px;margin-bottom:16px;font-family:inherit;"/>
+
+        <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">Roll number</label>
+        <input value="{{ loginRoll }}" onChange="{{ onLoginRollChange }}" placeholder="e.g. BM24123" style="width:100%;padding:11px 12px;border:1px solid #d9cfc1;border-radius:7px;font-size:14px;margin-bottom:16px;font-family:inherit;"/>
+
+        <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">Institute email</label>
+        <input value="{{ loginEmail }}" onChange="{{ onLoginEmailChange }}" placeholder="name@xlri.ac.in" style="width:100%;padding:11px 12px;border:1px solid #d9cfc1;border-radius:7px;font-size:14px;margin-bottom:8px;font-family:inherit;"/>
+
+        <sc-if value="{{ loginError }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:13px;color:#b23b3b;margin-bottom:14px;">{{ loginError }}</div>
+        </sc-if>
+
+        <button onClick="{{ verifyLogin }}" style="width:100%;padding:13px;background:#6e1423;color:#fff;border:none;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;margin-top:10px;">Verify &amp; Enter Store</button>
+        <div style="font-size:12px;color:#948a7d;margin-top:14px;line-height:1.5;">Must end in @xlri.ac.in / @xlri.edu — this replaces the old WhatsApp-form process where anyone could place an order.</div>
+      </div>
+    </section>
+  </sc-if>
+
+  <!-- ============ CATALOG ============ -->
+  <sc-if value="{{ isCatalog }}" hint-placeholder-val="{{ false }}">
+    <section data-screen-label="Catalog" style="max-width:1180px;margin:0 auto;padding:36px 32px 64px;">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px;">
+        <div style="font-family:'Fraunces',serif;font-weight:600;font-size:28px;">Merch Catalog</div>
+        <div style="font-size:13px;color:#948a7d;">Stock updates live — no more "sold out after payment" surprises.</div>
+      </div>
+      <div style="height:1px;background:#e5ddd2;margin:18px 0 28px;"></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px;">
+        <sc-for list="{{ products }}" as="p" hint-placeholder-count="6">
+          <div style="background:#fff;border:1px solid #e5ddd2;border-radius:12px;overflow:hidden;transition:box-shadow .15s;position:relative;">
+            <button onClick="{{ p.wishlistToggle }}" style="position:absolute;top:10px;right:10px;z-index:2;width:30px;height:30px;border-radius:50%;border:none;background:rgba(255,255,255,0.9);color:{{ p.wishlistColor }};font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;">{{ p.wishlistIcon }}</button>
+            <div style="cursor:pointer;" onClick="{{ p.openThis }}">
+              <div style="height:170px;background:repeating-linear-gradient(45deg,#f1e9db,#f1e9db 10px,#e8ddc9 10px,#e8ddc9 20px);display:flex;align-items:center;justify-content:center;">
+                <span style="font-family:monospace;font-size:11px;color:#a5977e;letter-spacing:0.5px;">PRODUCT PHOTO</span>
+              </div>
+              <div style="padding:16px;">
+                <div style="font-size:11px;font-weight:600;color:#b8862c;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:4px;">{{ p.category }}</div>
+                <div style="font-size:15px;font-weight:600;margin-bottom:6px;">{{ p.name }}</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div style="font-size:15px;font-weight:700;">₹{{ p.price }}</div>
+                  <sc-if value="{{ p.soldOut }}" hint-placeholder-val="{{ false }}">
+                    <div style="font-size:11px;font-weight:600;color:#b23b3b;background:#fbe9e9;padding:3px 8px;border-radius:12px;">SOLD OUT</div>
+                  </sc-if>
+                  <sc-if value="{{ p.lowStock }}" hint-placeholder-val="{{ false }}">
+                    <div style="font-size:11px;font-weight:600;color:#8a5a10;background:#f6e6c9;padding:3px 8px;border-radius:12px;">LOW STOCK</div>
+                  </sc-if>
+                </div>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </sc-if>
+
+  <!-- ============ PRODUCT MODAL ============ -->
+  <sc-if value="{{ selectedProduct }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;background:rgba(20,15,10,0.5);display:flex;align-items:center;justify-content:center;z-index:100;padding:24px;" onClick="{{ closeProduct }}">
+      <div style="background:#fff;border-radius:14px;max-width:640px;width:100%;padding:32px;display:grid;grid-template-columns:220px 1fr;gap:28px;" onClick="{{ stopProp }}">
+        <div style="height:220px;background:repeating-linear-gradient(45deg,#f1e9db,#f1e9db 10px,#e8ddc9 10px,#e8ddc9 20px);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+          <span style="font-family:monospace;font-size:11px;color:#a5977e;">PRODUCT PHOTO</span>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:600;color:#b8862c;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:6px;">{{ selectedProduct.category }}</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="font-family:'Fraunces',serif;font-weight:600;font-size:22px;margin-bottom:8px;">{{ selectedProduct.name }}</div>
+            <button onClick="{{ toggleSelectedWishlist }}" style="width:32px;height:32px;border-radius:50%;border:1px solid #e5ddd2;background:#fff;color:{{ selectedWishlistColor }};font-size:16px;cursor:pointer;flex-shrink:0;">{{ selectedWishlistIcon }}</button>
+          </div>
+          <div style="font-size:18px;font-weight:700;margin-bottom:18px;">₹{{ selectedProduct.price }}</div>
+
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px;">Select size</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;">
+            <sc-for list="{{ selectedProduct.sizeChoices }}" as="s" hint-placeholder-count="4">
+              <button onClick="{{ s.select }}" disabled="{{ s.disabled }}" style="{{ s.style }}">{{ s.label }}</button>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{ selectedSizeStockNote }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size:12px;color:#8a5a10;margin-bottom:14px;">{{ selectedSizeStockNote }}</div>
+          </sc-if>
+
+          <button onClick="{{ addToCart }}" disabled="{{ addToCartDisabled }}" style="width:100%;padding:12px;background:{{ addToCartBtnBg }};border:none;border-radius:7px;color:#fff;font-size:14px;font-weight:600;cursor:pointer;">Add to cart</button>
+          <div onClick="{{ closeProduct }}" style="text-align:center;font-size:12px;color:#948a7d;margin-top:12px;cursor:pointer;">Close</div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ============ CART ============ -->
+  <sc-if value="{{ isCart }}" hint-placeholder-val="{{ false }}">
+    <section data-screen-label="Cart" style="max-width:760px;margin:0 auto;padding:36px 32px 64px;">
+      <div style="font-family:'Fraunces',serif;font-weight:600;font-size:26px;margin-bottom:22px;">Your Cart</div>
+      <sc-if value="{{ cartEmpty }}" hint-placeholder-val="{{ true }}">
+        <div style="background:#fff;border:1px solid #e5ddd2;border-radius:12px;padding:48px;text-align:center;color:#948a7d;font-size:14px;">
+          Cart is empty. <a href="#" onClick="{{ goToCatalog }}">Browse the catalog</a>.
+        </div>
+      </sc-if>
+      <sc-if value="{{ cartNotEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#fff;border:1px solid #e5ddd2;border-radius:12px;overflow:hidden;">
+          <sc-for list="{{ cartItems }}" as="it" hint-placeholder-count="2">
+            <div style="display:flex;align-items:center;gap:16px;padding:16px 20px;border-bottom:1px solid #f0ebe1;">
+              <div style="width:56px;height:56px;border-radius:8px;background:repeating-linear-gradient(45deg,#f1e9db,#f1e9db 6px,#e8ddc9 6px,#e8ddc9 12px);flex-shrink:0;"></div>
+              <div style="flex:1;">
+                <div style="font-size:14px;font-weight:600;">{{ it.name }}</div>
+                <div style="font-size:12px;color:#948a7d;">Size {{ it.size }} · ₹{{ it.price }} each</div>
+                <sc-if value="{{ it.exceedsStock }}" hint-placeholder-val="{{ false }}">
+                  <div style="font-size:12px;color:#b23b3b;margin-top:2px;">Only {{ it.availableStock }} left in this size — reduce quantity.</div>
+                </sc-if>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <button onClick="{{ it.dec }}" style="width:26px;height:26px;border-radius:6px;border:1px solid #d9cfc1;background:#fff;cursor:pointer;font-size:14px;">−</button>
+                <span style="font-size:14px;width:20px;text-align:center;">{{ it.qty }}</span>
+                <button onClick="{{ it.inc }}" style="width:26px;height:26px;border-radius:6px;border:1px solid #d9cfc1;background:#fff;cursor:pointer;font-size:14px;">+</button>
+              </div>
+              <div style="width:70px;text-align:right;font-size:14px;font-weight:600;">₹{{ it.lineTotal }}</div>
+              <div onClick="{{ it.remove }}" style="cursor:pointer;color:#b23b3b;font-size:13px;padding-left:6px;">✕</div>
+            </div>
+          </sc-for>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:20px;">
+            <div style="font-size:14px;color:#6b6055;">Total</div>
+            <div style="font-size:20px;font-weight:700;">₹{{ cartTotal }}</div>
+          </div>
+        </div>
+        <button onClick="{{ goToCheckout }}" disabled="{{ checkoutDisabled }}" style="width:100%;padding:14px;background:#6e1423;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;margin-top:18px;">Proceed to checkout</button>
+        <sc-if value="{{ checkoutDisabled }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:12px;color:#b23b3b;margin-top:8px;text-align:center;">Fix the stock issue above before checking out.</div>
+        </sc-if>
+      </sc-if>
+    </section>
+  </sc-if>
+
+  <!-- ============ CHECKOUT ============ -->
+  <sc-if value="{{ isCheckout }}" hint-placeholder-val="{{ false }}">
+    <section data-screen-label="Checkout" style="max-width:520px;margin:0 auto;padding:36px 32px 64px;">
+      <div style="font-family:'Fraunces',serif;font-weight:600;font-size:26px;margin-bottom:22px;">Checkout</div>
+      <div style="background:#fff;border:1px solid #e5ddd2;border-radius:12px;padding:28px;">
+        <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px;"><span style="color:#6b6055;">Items ({{ cartCount }})</span><span>₹{{ cartTotal }}</span></div>
+        <div style="height:1px;background:#e5ddd2;margin:14px 0;"></div>
+        <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:700;margin-bottom:22px;"><span>Payable</span><span>₹{{ cartTotal }}</span></div>
+
+        <div style="background:#f6f2e9;border:1px solid #e8ddc9;border-radius:8px;padding:14px;font-size:13px;color:#6b5a30;margin-bottom:20px;line-height:1.5;">
+          Pay via UPI to <strong>prometheus.merch@xlri</strong> and paste the transaction reference below. Admin verifies this before dispatch — this closes the old gap where cash payments went untracked.
+        </div>
+
+        <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">UPI transaction reference</label>
+        <input value="{{ paymentRef }}" onChange="{{ onPaymentRefChange }}" placeholder="e.g. UPI2607131234567" style="width:100%;padding:11px 12px;border:1px solid #d9cfc1;border-radius:7px;font-size:14px;margin-bottom:8px;font-family:inherit;"/>
+        <sc-if value="{{ checkoutError }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:13px;color:#b23b3b;margin-bottom:10px;">{{ checkoutError }}</div>
+        </sc-if>
+
+        <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;margin-top:10px;">Pickup point</label>
+        <select value="{{ pickupPoint }}" onChange="{{ onPickupChange }}" style="width:100%;padding:11px 12px;border:1px solid #d9cfc1;border-radius:7px;font-size:14px;margin-bottom:20px;font-family:inherit;background:#fff;">
+          <option value="SAC">Student Activity Centre</option>
+          <option value="Hostel Gate">Hostel Gate Counter</option>
+          <option value="Admin Block">Admin Block Reception</option>
+        </select>
+
+        <button onClick="{{ placeOrder }}" style="width:100%;padding:13px;background:#6e1423;color:#fff;border:none;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;">Place order</button>
+      </div>
+    </section>
+  </sc-if>
+
+  <!-- ============ CONFIRMATION ============ -->
+  <sc-if value="{{ isConfirmation }}" hint-placeholder-val="{{ false }}">
+    <section data-screen-label="Order Confirmation" style="max-width:480px;margin:64px auto;padding:0 24px;text-align:center;">
+      <div style="width:56px;height:56px;border-radius:50%;background:#e4f0e7;color:#2f7d4f;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 18px;">✓</div>
+      <div style="font-family:'Fraunces',serif;font-weight:600;font-size:24px;margin-bottom:8px;">Order placed</div>
+      <div style="font-size:14px;color:#6b6055;margin-bottom:24px;">Order <strong>{{ lastOrderId }}</strong> is awaiting payment verification by the store admin. Track its status anytime under My Orders.</div>
+      <button onClick="{{ goToOrders }}" style="padding:12px 24px;background:#6e1423;color:#fff;border:none;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;margin-right:10px;">View my orders</button>
+      <button onClick="{{ goToCatalog }}" style="padding:12px 24px;background:#fff;color:#201a1a;border:1px solid #d9cfc1;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;">Keep shopping</button>
+    </section>
+  </sc-if>
+
+  <!-- ============ MY ORDERS ============ -->
+  <sc-if value="{{ isOrders }}" hint-placeholder-val="{{ false }}">
+    <section data-screen-label="My Orders" style="max-width:760px;margin:0 auto;padding:36px 32px 64px;">
+      <div style="font-family:'Fraunces',serif;font-weight:600;font-size:26px;margin-bottom:22px;">My Orders</div>
+      <sc-if value="{{ myOrdersEmpty }}" hint-placeholder-val="{{ true }}">
+        <div style="background:#fff;border:1px solid #e5ddd2;border-radius:12px;padding:48px;text-align:center;color:#948a7d;font-size:14px;">No orders yet.</div>
+      </sc-if>
+      <sc-for list="{{ myOrders }}" as="o" hint-placeholder-count="0">
+        <div style="background:#fff;border:1px solid #e5ddd2;border-radius:12px;padding:20px 22px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;">
+            <div style="font-size:14px;font-weight:700;">{{ o.id }}</div>
+            <div style="font-size:12px;color:#948a7d;">{{ o.dateLabel }}</div>
+          </div>
+          <div style="font-size:13px;color:#6b6055;margin-bottom:12px;">{{ o.itemsSummary }} · ₹{{ o.total }} · Pickup: {{ o.pickupPoint }}</div>
+          <div style="display:flex;gap:6px;">
+            <sc-for list="{{ o.stages }}" as="st" hint-placeholder-count="4">
+              <div style="flex:1;text-align:center;">
+                <div style="height:5px;border-radius:3px;background:{{ st.color }};margin-bottom:6px;"></div>
+                <div style="font-size:11px;font-weight:600;color:{{ st.textColor }};">{{ st.label }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </section>
+  </sc-if>
+
+  <!-- ============ WISHLIST ============ -->
+  <sc-if value="{{ isWishlist }}" hint-placeholder-val="{{ false }}">
+    <section data-screen-label="Wishlist" style="max-width:760px;margin:0 auto;padding:36px 32px 64px;">
+      <div style="font-family:'Fraunces',serif;font-weight:600;font-size:26px;margin-bottom:22px;">My Wishlist</div>
+      <sc-if value="{{ myWishlistEmpty }}" hint-placeholder-val="{{ true }}">
+        <div style="background:#fff;border:1px solid #e5ddd2;border-radius:12px;padding:48px;text-align:center;color:#948a7d;font-size:14px;">
+          Nothing saved yet. <a href="#" onClick="{{ goToCatalog }}">Browse the catalog</a> and tap the heart on items you like.
+        </div>
+      </sc-if>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px;">
+        <sc-for list="{{ myWishlist }}" as="w" hint-placeholder-count="0">
+          <div style="background:#fff;border:1px solid #e5ddd2;border-radius:12px;overflow:hidden;position:relative;">
+            <button onClick="{{ w.remove }}" style="position:absolute;top:10px;right:10px;z-index:2;width:28px;height:28px;border-radius:50%;border:none;background:rgba(255,255,255,0.9);color:#6e1423;font-size:15px;cursor:pointer;">✕</button>
+            <div style="cursor:pointer;" onClick="{{ w.openThis }}">
+              <div style="height:140px;background:repeating-linear-gradient(45deg,#f1e9db,#f1e9db 10px,#e8ddc9 10px,#e8ddc9 20px);display:flex;align-items:center;justify-content:center;">
+                <span style="font-family:monospace;font-size:11px;color:#a5977e;">PRODUCT PHOTO</span>
+              </div>
+              <div style="padding:14px;">
+                <div style="font-size:11px;font-weight:600;color:#b8862c;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:4px;">{{ w.category }}</div>
+                <div style="font-size:14px;font-weight:600;margin-bottom:6px;">{{ w.name }}</div>
+                <div style="font-size:14px;font-weight:700;">₹{{ w.price }}</div>
+                <sc-if value="{{ w.soldOut }}" hint-placeholder-val="{{ false }}">
+                  <div style="font-size:11px;font-weight:600;color:#b23b3b;margin-top:6px;">Currently sold out</div>
+                </sc-if>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </sc-if>
+
+  <!-- ============ ADMIN DASHBOARD ============ -->
+  <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ false }}">
+    <section data-screen-label="Admin Dashboard" style="max-width:1100px;margin:0 auto;padding:36px 32px 64px;">
+      <div style="font-family:'Fraunces',serif;font-weight:600;font-size:26px;margin-bottom:4px;">Store Admin</div>
+      <div style="font-size:13px;color:#948a7d;margin-bottom:22px;">Reconcile payments, move orders through fulfilment, and manage stock — the whole thing used to live in a spreadsheet and a WhatsApp group.</div>
+
+      <div style="display:flex;gap:8px;margin-bottom:22px;">
+        <button onClick="{{ setAdminTabOrders }}" style="padding:9px 18px;border-radius:20px;border:1px solid #d9cfc1;font-size:13px;font-weight:600;cursor:pointer;background:{{ ordersTabBg }};color:{{ ordersTabColor }};">Orders ({{ orderCount }})</button>
+        <button onClick="{{ setAdminTabInventory }}" style="padding:9px 18px;border-radius:20px;border:1px solid #d9cfc1;font-size:13px;font-weight:600;cursor:pointer;background:{{ inventoryTabBg }};color:{{ inventoryTabColor }};">Inventory</button>
+        <button onClick="{{ setAdminTabAnalytics }}" style="padding:9px 18px;border-radius:20px;border:1px solid #d9cfc1;font-size:13px;font-weight:600;cursor:pointer;background:{{ analyticsTabBg }};color:{{ analyticsTabColor }};">Analytics</button>
+      </div>
+
+      <sc-if value="{{ isAdminOrdersTab }}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{ noOrdersAtAll }}" hint-placeholder-val="{{ true }}">
+          <div style="background:#fff;border:1px solid #e5ddd2;border-radius:12px;padding:48px;text-align:center;color:#948a7d;font-size:14px;">No orders yet — place one from the student view to see it here.</div>
+        </sc-if>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <sc-for list="{{ allOrders }}" as="o" hint-placeholder-count="0">
+            <div style="background:#fff;border:1px solid #e5ddd2;border-radius:12px;padding:18px 20px;">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
+                <div style="font-size:14px;font-weight:700;">{{ o.id }} <span style="font-weight:400;color:#948a7d;">· {{ o.studentLabel }}</span></div>
+                <div style="font-size:12px;font-weight:600;padding:3px 10px;border-radius:12px;background:{{ o.statusBg }};color:{{ o.statusColor }};">{{ o.status }}</div>
+              </div>
+              <div style="font-size:13px;color:#6b6055;margin-bottom:10px;">{{ o.itemsSummary }} · ₹{{ o.total }} · Ref: {{ o.paymentRef }} · Pickup: {{ o.pickupPoint }}</div>
+              <div style="display:flex;gap:8px;">
+                <button onClick="{{ o.verify }}" disabled="{{ o.verifyDisabled }}" style="padding:7px 14px;border-radius:6px;border:1px solid #d9cfc1;background:#fff;font-size:12px;font-weight:600;cursor:pointer;">Verify payment</button>
+                <button onClick="{{ o.ready }}" disabled="{{ o.readyDisabled }}" style="padding:7px 14px;border-radius:6px;border:1px solid #d9cfc1;background:#fff;font-size:12px;font-weight:600;cursor:pointer;">Mark ready for pickup</button>
+                <button onClick="{{ o.collect }}" disabled="{{ o.collectDisabled }}" style="padding:7px 14px;border-radius:6px;border:1px solid #d9cfc1;background:#fff;font-size:12px;font-weight:600;cursor:pointer;">Mark collected</button>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isAdminInventoryTab }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#fff;border:1px solid #e5ddd2;border-radius:12px;overflow:hidden;">
+          <div style="display:grid;grid-template-columns:1.6fr 1fr 2fr;padding:12px 20px;background:#f6f2e9;font-size:12px;font-weight:700;color:#6b5a30;text-transform:uppercase;letter-spacing:0.3px;">
+            <div>Product</div><div>Price</div><div>Stock by size</div>
+          </div>
+          <sc-for list="{{ products }}" as="p" hint-placeholder-count="6">
+            <div style="display:grid;grid-template-columns:1.6fr 1fr 2fr;padding:14px 20px;border-top:1px solid #f0ebe1;align-items:center;">
+              <div style="font-size:14px;font-weight:600;">{{ p.name }}</div>
+              <div style="font-size:14px;">₹{{ p.price }}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                <sc-for list="{{ p.stockRows }}" as="row" hint-placeholder-count="4">
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span style="font-size:12px;color:#948a7d;width:34px;">{{ row.size }}</span>
+                    <input value="{{ row.stock }}" onChange="{{ row.onChange }}" type="number" min="0" style="width:56px;padding:5px 6px;border:1px solid #d9cfc1;border-radius:5px;font-size:12px;"/>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isAdminAnalyticsTab }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:22px;">
+          <div style="background:#fff;border:1px solid #e5ddd2;border-radius:12px;padding:18px;">
+            <div style="font-size:12px;color:#948a7d;margin-bottom:6px;">Product views</div>
+            <div style="font-size:26px;font-weight:700;">{{ totalViews }}</div>
+          </div>
+          <div style="background:#fff;border:1px solid #e5ddd2;border-radius:12px;padding:18px;">
+            <div style="font-size:12px;color:#948a7d;margin-bottom:6px;">Add-to-cart actions</div>
+            <div style="font-size:26px;font-weight:700;">{{ totalCartAdds }}</div>
+          </div>
+          <div style="background:#fff;border:1px solid #e5ddd2;border-radius:12px;padding:18px;">
+            <div style="font-size:12px;color:#948a7d;margin-bottom:6px;">Active wishlist saves</div>
+            <div style="font-size:26px;font-weight:700;">{{ activeWishlistCount }}</div>
+          </div>
+          <div style="background:#fff;border:1px solid #e5ddd2;border-radius:12px;padding:18px;">
+            <div style="font-size:12px;color:#948a7d;margin-bottom:6px;">Orders placed</div>
+            <div style="font-size:26px;font-weight:700;">{{ totalOrdersPlaced }}</div>
+          </div>
+          <div style="background:#fff;border:1px solid #e5ddd2;border-radius:12px;padding:18px;">
+            <div style="font-size:12px;color:#948a7d;margin-bottom:6px;">View → cart rate</div>
+            <div style="font-size:26px;font-weight:700;">{{ viewToCartRate }}%</div>
+          </div>
+          <div style="background:#fff;border:1px solid #e5ddd2;border-radius:12px;padding:18px;">
+            <div style="font-size:12px;color:#948a7d;margin-bottom:6px;">Cart → order rate</div>
+            <div style="font-size:26px;font-weight:700;">{{ cartToOrderRate }}%</div>
+          </div>
+        </div>
+
+        <div style="background:#fff;border:1px solid #e5ddd2;border-radius:12px;overflow:hidden;">
+          <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;padding:12px 20px;background:#f6f2e9;font-size:12px;font-weight:700;color:#6b5a30;text-transform:uppercase;letter-spacing:0.3px;">
+            <div>Product</div><div>Views</div><div>Cart adds</div><div>Wishlist adds</div>
+          </div>
+          <sc-for list="{{ analyticsRows }}" as="r" hint-placeholder-count="6">
+            <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;padding:12px 20px;border-top:1px solid #f0ebe1;font-size:14px;">
+              <div style="font-weight:600;">{{ r.name }}</div>
+              <div>{{ r.views }}</div>
+              <div>{{ r.cartAdds }}</div>
+              <div>{{ r.wishlistAdds }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+    </section>
+  </sc-if>
+
+  </main>
+
+  <footer style="padding:20px 32px;text-align:center;font-size:12px;color:#948a7d;border-top:1px solid #e5ddd2;">
+    Prometheus Product Vertical · XLRI Merch Store prototype
+  </footer>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const STORAGE_KEY = 'xlri-merch-state-v1';
+
+const DEFAULT_PRODUCTS = [
+  { id: 'hoodie', name: 'Institute Hoodie — Navy', category: 'Apparel', price: 1299,
+    stock: { S: 4, M: 0, L: 6, XL: 2, XXL: 0 } },
+  { id: 'polo', name: 'Institute Polo — White', category: 'Apparel', price: 799,
+    stock: { S: 8, M: 10, L: 3, XL: 0 } },
+  { id: 'tee', name: 'Institute Tee — Maroon', category: 'Apparel', price: 499,
+    stock: { S: 12, M: 14, L: 10, XL: 5, XXL: 1 } },
+  { id: 'bag', name: 'Duffel Bag', category: 'Accessories', price: 1499,
+    stock: { 'One Size': 5 } },
+  { id: 'cap', name: 'Institute Cap', category: 'Accessories', price: 349,
+    stock: { 'One Size': 0 } },
+  { id: 'combo', name: 'Notebook + Pen Combo', category: 'Stationery', price: 299,
+    stock: { 'One Size': 20 } },
+];
+
+const STAGES = ['Placed', 'Payment Verified', 'Ready for Pickup', 'Collected'];
+
+class Component extends DCLogic {
+  state = {
+    view: 'login',
+    student: null,
+    loginName: '', loginRoll: '', loginEmail: '', loginError: '',
+    products: DEFAULT_PRODUCTS,
+    cart: [],
+    orders: [],
+    selectedProductId: null,
+    selectedSize: null,
+    paymentRef: '', pickupPoint: 'SAC', checkoutError: '',
+    lastOrderId: null,
+    adminTab: 'orders',
+    toast: null,
+    wishlist: [],
+    analytics: { views: {}, cartAdds: {}, wishlistToggles: {} },
+  };
+
+  componentDidMount() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        this.setState({
+          products: saved.products || DEFAULT_PRODUCTS,
+          orders: saved.orders || [],
+          cart: saved.cart || [],
+          student: saved.student || null,
+          view: saved.student ? 'catalog' : 'login',
+          wishlist: saved.wishlist || [],
+          analytics: saved.analytics || { views: {}, cartAdds: {}, wishlistToggles: {} },
+        });
+      }
+    } catch (e) {}
+  }
+
+  persist(patch) {
+    const next = { ...this.state, ...patch };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        products: next.products, orders: next.orders, cart: next.cart, student: next.student,
+        wishlist: next.wishlist, analytics: next.analytics,
+      }));
+    } catch (e) {}
+  }
+
+  setStateP(patch) {
+    this.setState(patch);
+    this.persist(patch);
+  }
+
+  showToast(msg) {
+    this.setState({ toast: msg });
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => this.setState({ toast: null }), 2600);
+  }
+
+  verifyLogin = () => {
+    const { loginName, loginRoll, loginEmail } = this.state;
+    if (!loginName.trim() || !loginRoll.trim()) {
+      this.setState({ loginError: 'Please enter your name and roll number.' });
+      return;
+    }
+    const email = loginEmail.trim().toLowerCase();
+    if (!/^[a-z0-9._%+-]+@(xlri\.ac\.in|xlri\.edu)$/.test(email)) {
+      this.setState({ loginError: 'Use your institute email ending in @xlri.ac.in or @xlri.edu.' });
+      return;
+    }
+    const student = { name: loginName.trim(), roll: loginRoll.trim().toUpperCase(), email };
+    this.setStateP({ student, view: 'catalog', loginError: '' });
+  };
+
+  goToCatalog = () => this.setState({ view: 'catalog', selectedProductId: null });
+  goToCart = () => this.setState({ view: 'cart' });
+  goToOrders = () => this.setState({ view: 'orders' });
+  goToWishlist = () => this.setState({ view: 'wishlist' });
+  goToAdmin = () => this.setState({ view: 'admin' });
+  goToCheckout = () => {
+    if (this.cartExceedsStock()) return;
+    this.setState({ view: 'checkout', checkoutError: '' });
+  };
+
+  stopProp = (e) => { e.stopPropagation(); };
+
+  openProduct = (id) => {
+    const p = this.state.products.find(pr => pr.id === id);
+    const firstAvailable = p ? Object.keys(p.stock).find(sz => p.stock[sz] > 0) : null;
+    const analytics = { ...this.state.analytics, views: { ...this.state.analytics.views, [id]: (this.state.analytics.views[id] || 0) + 1 } };
+    this.setStateP({ selectedProductId: id, selectedSize: firstAvailable || Object.keys(p.stock)[0], analytics });
+  };
+
+  toggleWishlist(productId) {
+    const { student, wishlist, analytics } = this.state;
+    if (!student) return;
+    const exists = wishlist.some(w => w.roll === student.roll && w.productId === productId);
+    const nextWishlist = exists
+      ? wishlist.filter(w => !(w.roll === student.roll && w.productId === productId))
+      : [...wishlist, { roll: student.roll, productId }];
+    const nextAnalytics = exists ? analytics : {
+      ...analytics,
+      wishlistToggles: { ...analytics.wishlistToggles, [productId]: (analytics.wishlistToggles[productId] || 0) + 1 },
+    };
+    this.setStateP({ wishlist: nextWishlist, analytics: nextAnalytics });
+    this.showToast(exists ? 'Removed from wishlist' : 'Added to wishlist');
+  }
+  closeProduct = () => this.setState({ selectedProductId: null, selectedSize: null });
+  selectSize = (size) => this.setState({ selectedSize: size });
+
+  addToCart = () => {
+    const { selectedProductId, selectedSize, cart } = this.state;
+    if (!selectedProductId || !selectedSize) return;
+    const existing = cart.find(c => c.productId === selectedProductId && c.size === selectedSize);
+    let nextCart;
+    if (existing) {
+      nextCart = cart.map(c => c === existing ? { ...c, qty: c.qty + 1 } : c);
+    } else {
+      nextCart = [...cart, { productId: selectedProductId, size: selectedSize, qty: 1 }];
+    }
+    const analytics = { ...this.state.analytics, cartAdds: { ...this.state.analytics.cartAdds, [selectedProductId]: (this.state.analytics.cartAdds[selectedProductId] || 0) + 1 } };
+    this.setStateP({ cart: nextCart, selectedProductId: null, selectedSize: null, analytics });
+    this.showToast('Added to cart');
+  };
+
+  cartExceedsStock() {
+    const { cart, products } = this.state;
+    return cart.some(c => {
+      const p = products.find(pr => pr.id === c.productId);
+      return !p || c.qty > (p.stock[c.size] || 0);
+    });
+  }
+
+  changeQty(index, delta) {
+    const cart = [...this.state.cart];
+    const item = cart[index];
+    const newQty = item.qty + delta;
+    if (newQty <= 0) { cart.splice(index, 1); }
+    else { cart[index] = { ...item, qty: newQty }; }
+    this.setStateP({ cart });
+  }
+  removeFromCart(index) {
+    const cart = [...this.state.cart];
+    cart.splice(index, 1);
+    this.setStateP({ cart });
+  }
+
+  onLoginNameChange = (e) => this.setState({ loginName: e.target.value });
+  onLoginRollChange = (e) => this.setState({ loginRoll: e.target.value });
+  onLoginEmailChange = (e) => this.setState({ loginEmail: e.target.value });
+  onPaymentRefChange = (e) => this.setState({ paymentRef: e.target.value });
+  onPickupChange = (e) => this.setState({ pickupPoint: e.target.value });
+
+  placeOrder = () => {
+    const { paymentRef, cart, products, pickupPoint, student } = this.state;
+    if (!paymentRef.trim()) {
+      this.setState({ checkoutError: 'Enter the UPI transaction reference so admin can verify payment.' });
+      return;
+    }
+    if (this.cartExceedsStock()) {
+      this.setState({ checkoutError: 'Some items exceed available stock. Go back to cart.' });
+      return;
+    }
+    const nextProducts = products.map(p => {
+      const linesForP = cart.filter(c => c.productId === p.id);
+      if (!linesForP.length) return p;
+      const stock = { ...p.stock };
+      linesForP.forEach(l => { stock[l.size] = Math.max(0, (stock[l.size] || 0) - l.qty); });
+      return { ...p, stock };
+    });
+    const total = cart.reduce((sum, c) => {
+      const p = products.find(pr => pr.id === c.productId);
+      return sum + (p ? p.price * c.qty : 0);
+    }, 0);
+    const order = {
+      id: 'ORD-' + Date.now().toString().slice(-6),
+      studentRoll: student.roll,
+      studentName: student.name,
+      items: cart.map(c => {
+        const p = products.find(pr => pr.id === c.productId);
+        return { name: p ? p.name : c.productId, size: c.size, qty: c.qty };
+      }),
+      total,
+      paymentRef: paymentRef.trim(),
+      pickupPoint,
+      status: 'Placed',
+      timestamp: Date.now(),
+    };
+    this.setStateP({
+      products: nextProducts,
+      orders: [order, ...this.state.orders],
+      cart: [],
+      paymentRef: '',
+      checkoutError: '',
+      view: 'confirmation',
+      lastOrderId: order.id,
+    });
+  };
+
+  advanceOrder(orderId, newStatus) {
+    const orders = this.state.orders.map(o => o.id === orderId ? { ...o, status: newStatus } : o);
+    this.setStateP({ orders });
+  }
+
+  setAdminTabOrders = () => this.setState({ adminTab: 'orders' });
+  setAdminTabInventory = () => this.setState({ adminTab: 'inventory' });
+  setAdminTabAnalytics = () => this.setState({ adminTab: 'analytics' });
+
+  updateStock(productId, size, value) {
+    const stockVal = Math.max(0, parseInt(value, 10) || 0);
+    const products = this.state.products.map(p => {
+      if (p.id !== productId) return p;
+      return { ...p, stock: { ...p.stock, [size]: stockVal } };
+    });
+    this.setStateP({ products });
+  }
+
+  renderVals() {
+    const s = this.state;
+    const view = s.view;
+    const cartCount = s.cart.reduce((n, c) => n + c.qty, 0);
+
+    const isWishlisted = (productId) => s.student && s.wishlist.some(w => w.roll === s.student.roll && w.productId === productId);
+
+    const products = s.products.map(p => {
+      const totalStock = Object.values(p.stock).reduce((a, b) => a + b, 0);
+      const soldOut = totalStock === 0;
+      const lowStock = !soldOut && totalStock <= 6;
+      const wished = isWishlisted(p.id);
+      return {
+        ...p,
+        soldOut, lowStock,
+        openThis: () => this.openProduct(p.id),
+        wished,
+        wishlistIcon: wished ? '♥' : '♡',
+        wishlistColor: wished ? '#6e1423' : '#948a7d',
+        wishlistToggle: () => this.toggleWishlist(p.id),
+        sizeChoices: Object.keys(p.stock).map(sz => {
+          const avail = p.stock[sz] > 0;
+          const isSelected = s.selectedProductId === p.id && s.selectedSize === sz;
+          return {
+            label: sz,
+            disabled: !avail,
+            select: () => this.selectSize(sz),
+            style: `padding:8px 14px;border-radius:6px;font-size:13px;font-weight:600;cursor:${avail ? 'pointer' : 'not-allowed'};border:1px solid ${isSelected ? '#6e1423' : '#d9cfc1'};background:${isSelected ? '#6e1423' : (avail ? '#fff' : '#f0ebe1')};color:${isSelected ? '#fff' : (avail ? '#201a1a' : '#b8ab98')};text-decoration:${avail ? 'none' : 'line-through'};`,
+          };
+        }),
+        stockRows: Object.keys(p.stock).map(sz => ({
+          size: sz,
+          stock: p.stock[sz],
+          onChange: (e) => this.updateStock(p.id, sz, e.target.value),
+        })),
+      };
+    });
+
+    const selectedProduct = s.selectedProductId
+      ? products.find(p => p.id === s.selectedProductId)
+      : null;
+    const selectedStock = selectedProduct && s.selectedSize ? (s.products.find(p => p.id === s.selectedProductId).stock[s.selectedSize] || 0) : 0;
+    const selectedSizeStockNote = selectedProduct && s.selectedSize && selectedStock > 0 && selectedStock <= 4
+      ? `Only ${selectedStock} left in size ${s.selectedSize}.` : null;
+    const addToCartDisabled = !selectedProduct || !s.selectedSize || selectedStock <= 0;
+    const selectedWished = selectedProduct && isWishlisted(selectedProduct.id);
+
+    const cartItems = s.cart.map((c, idx) => {
+      const p = s.products.find(pr => pr.id === c.productId);
+      const availableStock = p ? (p.stock[c.size] || 0) : 0;
+      const exceedsStock = c.qty > availableStock;
+      return {
+        name: p ? p.name : c.productId,
+        size: c.size,
+        qty: c.qty,
+        price: p ? p.price : 0,
+        lineTotal: p ? p.price * c.qty : 0,
+        exceedsStock, availableStock,
+        inc: () => this.changeQty(idx, 1),
+        dec: () => this.changeQty(idx, -1),
+        remove: () => this.removeFromCart(idx),
+      };
+    });
+    const cartTotal = cartItems.reduce((sum, it) => sum + it.lineTotal, 0);
+    const checkoutDisabled = cartItems.some(it => it.exceedsStock) || cartItems.length === 0;
+
+    const stageColor = (stage, currentStatus) => {
+      const stageIdx = STAGES.indexOf(stage);
+      const curIdx = STAGES.indexOf(currentStatus);
+      return stageIdx <= curIdx ? '#6e1423' : '#e5ddd2';
+    };
+    const stageTextColor = (stage, currentStatus) => {
+      const stageIdx = STAGES.indexOf(stage);
+      const curIdx = STAGES.indexOf(currentStatus);
+      return stageIdx <= curIdx ? '#6e1423' : '#b8ab98';
+    };
+
+    const myWishlist = (s.student ? s.wishlist.filter(w => w.roll === s.student.roll) : []).map(w => {
+      const p = s.products.find(pr => pr.id === w.productId);
+      return p ? {
+        id: p.id, name: p.name, price: p.price, category: p.category,
+        soldOut: Object.values(p.stock).reduce((a, b) => a + b, 0) === 0,
+        remove: () => this.toggleWishlist(p.id),
+        openThis: () => this.openProduct(p.id),
+      } : null;
+    }).filter(Boolean);
+
+    const analyticsRows = s.products.map(p => ({
+      name: p.name,
+      views: s.analytics.views[p.id] || 0,
+      cartAdds: s.analytics.cartAdds[p.id] || 0,
+      wishlistAdds: s.analytics.wishlistToggles[p.id] || 0,
+    })).sort((a, b) => b.views - a.views);
+    const totalViews = analyticsRows.reduce((sum, r) => sum + r.views, 0);
+    const totalCartAdds = analyticsRows.reduce((sum, r) => sum + r.cartAdds, 0);
+    const totalWishlistAdds = analyticsRows.reduce((sum, r) => sum + r.wishlistAdds, 0);
+    const totalOrdersPlaced = s.orders.length;
+    const viewToCartRate = totalViews > 0 ? Math.round((totalCartAdds / totalViews) * 100) : 0;
+    const cartToOrderRate = totalCartAdds > 0 ? Math.round((totalOrdersPlaced / totalCartAdds) * 100) : 0;
+    const activeWishlistCount = s.wishlist.length;
+
+    const myOrders = (s.student ? s.orders.filter(o => o.studentRoll === s.student.roll) : []).map(o => ({
+      id: o.id,
+      dateLabel: new Date(o.timestamp).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }),
+      itemsSummary: o.items.map(it => `${it.name} (${it.size}) x${it.qty}`).join(', '),
+      total: o.total,
+      pickupPoint: o.pickupPoint,
+      stages: STAGES.map(st => ({ label: st, color: stageColor(st, o.status), textColor: stageTextColor(st, o.status) })),
+    }));
+
+    const statusColors = {
+      'Placed': { bg: '#f0ebe1', color: '#6b6055' },
+      'Payment Verified': { bg: '#e6eef7', color: '#2c5a8a' },
+      'Ready for Pickup': { bg: '#f6e6c9', color: '#8a5a10' },
+      'Collected': { bg: '#e4f0e7', color: '#2f7d4f' },
+    };
+    const allOrders = s.orders.map(o => ({
+      id: o.id,
+      studentLabel: `${o.studentName} · ${o.studentRoll}`,
+      itemsSummary: o.items.map(it => `${it.name} (${it.size}) x${it.qty}`).join(', '),
+      total: o.total,
+      paymentRef: o.paymentRef,
+      pickupPoint: o.pickupPoint,
+      status: o.status,
+      statusBg: (statusColors[o.status] || {}).bg,
+      statusColor: (statusColors[o.status] || {}).color,
+      verifyDisabled: o.status !== 'Placed',
+      readyDisabled: o.status !== 'Payment Verified',
+      collectDisabled: o.status !== 'Ready for Pickup',
+      verify: () => this.advanceOrder(o.id, 'Payment Verified'),
+      ready: () => this.advanceOrder(o.id, 'Ready for Pickup'),
+      collect: () => this.advanceOrder(o.id, 'Collected'),
+    }));
+
+    return {
+      isLogin: view === 'login',
+      isCatalog: view === 'catalog',
+      isCart: view === 'cart',
+      isCheckout: view === 'checkout',
+      isConfirmation: view === 'confirmation',
+      isOrders: view === 'orders',
+      isWishlist: view === 'wishlist',
+      isAdmin: view === 'admin',
+      goToWishlist: this.goToWishlist,
+      wishlistCount: s.student ? s.wishlist.filter(w => w.roll === s.student.roll).length : 0,
+      myWishlistEmpty: myWishlist.length === 0, myWishlist,
+      selectedWished, selectedWishlistIcon: selectedWished ? '♥' : '♡', selectedWishlistColor: selectedWished ? '#6e1423' : '#948a7d',
+      toggleSelectedWishlist: (e) => { e.stopPropagation(); if (selectedProduct) this.toggleWishlist(selectedProduct.id); },
+      isAdminAnalyticsTab: s.adminTab === 'analytics', setAdminTabAnalytics: this.setAdminTabAnalytics,
+      analyticsTabBg: s.adminTab === 'analytics' ? '#6e1423' : '#fff', analyticsTabColor: s.adminTab === 'analytics' ? '#fff' : '#201a1a',
+      analyticsRows, totalViews, totalCartAdds, totalWishlistAdds, totalOrdersPlaced, viewToCartRate, cartToOrderRate, activeWishlistCount,
+      isStudentFacing: view !== 'login' && view !== 'admin',
+      isAdminFacing: view === 'admin',
+      hasStudent: !!s.student,
+      studentLabel: s.student ? `${s.student.name} · ${s.student.roll}` : '',
+      loginName: s.loginName, loginRoll: s.loginRoll, loginEmail: s.loginEmail, loginError: s.loginError,
+      onLoginNameChange: this.onLoginNameChange, onLoginRollChange: this.onLoginRollChange, onLoginEmailChange: this.onLoginEmailChange,
+      verifyLogin: this.verifyLogin,
+      goToCatalog: this.goToCatalog, goToCart: this.goToCart, goToOrders: this.goToOrders, goToAdmin: this.goToAdmin, goToCheckout: this.goToCheckout,
+      cartCount, toast: s.toast,
+      products,
+      selectedProduct, selectedSizeStockNote, addToCartDisabled,
+      addToCartBtnBg: addToCartDisabled ? '#c9b9ad' : '#6e1423',
+      selectedSize: s.selectedSize,
+      addToCart: this.addToCart, closeProduct: this.closeProduct, stopProp: this.stopProp,
+      cartEmpty: cartItems.length === 0, cartNotEmpty: cartItems.length > 0,
+      cartItems, cartTotal, checkoutDisabled,
+      paymentRef: s.paymentRef, pickupPoint: s.pickupPoint, checkoutError: s.checkoutError,
+      onPaymentRefChange: this.onPaymentRefChange, onPickupChange: this.onPickupChange, placeOrder: this.placeOrder,
+      lastOrderId: s.lastOrderId,
+      myOrdersEmpty: myOrders.length === 0, myOrders,
+      isAdminOrdersTab: s.adminTab === 'orders', isAdminInventoryTab: s.adminTab === 'inventory',
+      setAdminTabOrders: this.setAdminTabOrders, setAdminTabInventory: this.setAdminTabInventory,
+      ordersTabBg: s.adminTab === 'orders' ? '#6e1423' : '#fff', ordersTabColor: s.adminTab === 'orders' ? '#fff' : '#201a1a',
+      inventoryTabBg: s.adminTab === 'inventory' ? '#6e1423' : '#fff', inventoryTabColor: s.adminTab === 'inventory' ? '#fff' : '#201a1a',
+      orderCount: s.orders.length, noOrdersAtAll: s.orders.length === 0, allOrders,
+    };
+  }
+}
+</script>
+</body>
+</html>
