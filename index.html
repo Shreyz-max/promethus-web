@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prometheus ERP Bot Prototype</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur sticky top-0 z-50 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 rounded-lg bg-amber-500 flex items-center justify-center font-bold text-slate-900">P</div>
+            <div>
+                <h1 class="font-bold text-sm tracking-wide">PROMETHEUS ERP-BOT</h1>
+                <p class="text-xs text-amber-500 font-medium">Junior Executive Prototype</p>
+            </div>
+        </div>
+        <span class="text-xs px-2 py-1 rounded-full bg-emerald-500/10 text-emerald-400 font-mono border border-emerald-500/20">● Active Session</span>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-2xl w-full mx-auto p-4 flex flex-col justify-between space-y-4">
+        
+        <!-- Context / Pain Point Notice Box -->
+        <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3 text-xs text-slate-400 space-y-1">
+            <span class="font-semibold text-slate-200">🎯 Solution Scope:</span> 
+            Direct conversational layer maps onto all 12 core XLRI ERP modules to completely eliminate deep menu navigation fatigue.
+        </div>
+
+        <!-- Chat History Box -->
+        <div id="chat-history" class="flex-1 min-h-[400px] bg-slate-950/40 border border-slate-800/80 rounded-2xl p-4 overflow-y-auto space-y-4 max-h-[55vh]">
+            <!-- Bot Welcome Message -->
+            <div class="flex items-start space-x-2">
+                <div class="w-6 h-6 rounded bg-amber-500/20 border border-amber-500/30 text-amber-500 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">B</div>
+                <div class="bg-slate-800/80 rounded-2xl rounded-tl-none px-3.5 py-2 text-sm max-w-[85%] text-slate-300">
+                    Hello! I am indexed with all your ERP modules. Tap any quick chip below or type a custom question (e.g., <i>"Am I allowed to leave campus?"</i> or <i>"What's for lunch?"</i>).
+                </div>
+            </div>
+        </div>
+
+        <!-- Input & Dynamic Tool Area -->
+        <div class="space-y-3">
+            <!-- Dynamic Module Navigation Quick Chips -->
+            <div class="space-y-1.5">
+                <p class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase px-1">Quick Actions</p>
+                <div class="flex flex-wrap gap-1.5 max-h-[120px] overflow-y-auto p-1 bg-slate-950/30 rounded-xl border border-slate-800/50">
+                    <button onclick="sendQuickQuery('My Courses')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700/60 transition">📚 Courses</button>
+                    <button onclick="sendQuickQuery('My Schedule')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700/60 transition">📅 Schedule</button>
+                    <button onclick="sendQuickQuery('My Grades')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700/60 transition">🏆 Grades</button>
+                    <button onclick="sendQuickQuery('Specialization Registration')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700/60 transition">🗂️ Specialization</button>
+                    <button onclick="sendQuickQuery('My Leaves')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700/60 transition">✈️ Leaves</button>
+                    <button onclick="sendQuickQuery('My Movement')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700/60 transition">👣 Movement</button>
+                    <button onclick="sendQuickQuery('Mess Menu')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700/60 transition">🍴 Mess Menu</button>
+                    <button onclick="sendQuickQuery('My Fees')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700/60 transition">💳 Fees</button>
+                    <button onclick="sendQuickQuery('Electives')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700/60 transition">📖 Electives</button>
+                    <button onclick="sendQuickQuery('Academic Documents')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700/60 transition">📄 Documents</button>
+                    <button onclick="sendQuickQuery('My Security')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700/60 transition">🛡️ Security</button>
+                    <button onclick="sendQuickQuery('My Issues')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700/60 transition">🪲 Issues</button>
+                </div>
+            </div>
+
+            <!-- Chat Input Form -->
+            <form id="chat-form" class="flex items-center space-x-2">
+                <input 
+                    type="text" 
+                    id="user-input" 
+                    placeholder="Ask about grades, leaves, mess, documents..." 
+                    class="flex-1 bg-slate-950 border border-slate-800 focus:border-amber-500/50 rounded-xl px-4 py-3 text-sm placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-amber-500/30 transition text-slate-200"
+                    required
+                >
+                <button 
+                    type="submit" 
+                    class="bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-slate-950 px-4 py-3 rounded-xl font-medium text-sm transition shrink-0"
+                >
+                    Send
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <!-- Logic Engine & Database Mapping -->
+    <script>
+        const chatHistory = document.getElementById('chat-history');
+        const chatForm = document.getElementById('chat-form');
+        const userInput = document.getElementById('user-input');
+
+        // Comprehensive Mock Dataset reflecting all 12 modules shown in the screenshot
+        const erpDatabase = {
+            courses: "📚 **My Courses:** You are currently registered for 3 core courses this term: \n• Marketing Management II (MM-201)\n• Corporate Finance (CF-302)\n• Operations Strategy (OS-104)",
+            schedule: "📅 **My Schedule:** Next session is **Corporate Finance** at **11:30 AM** in **LC-02**. Your afternoon slot for Operations Strategy is cancelled today.",
+            grades: "🏆 **My Grades:** Term-I results finalized. \n• CGPA: **3.64 / 4.0** \n• MM-101: A | OB-101: A- | Micro-101: B+ \n*No pending backlogs found.*",
+            specialization: "🗂️ **Specialization Registration:** Window status: **OPEN**. You have selected **Finance** as Major and **Product Management** as Minor. Modification deadline is Friday.",
+            leaves: "✈️ **My Leaves:** Balance: **2 Casual Leaves remaining** for this academic year. \n• Last taken: Medical leave approved from July 2nd to July 4th.",
+            movement: "👣 **My Movement Out-pass:** Out-station travel clearance status: **Approved**. \n• Gate Pass ID: `#GP-9921` \n• Return window constraint: Before 10:30 PM tonight.",
+            mess: "🍴 **Mess Menu (Today's Cycle):** \n• **Lunch:** Paneer Butter Masala, Dal Makhani, Jeera Rice, Tandoori Roti, and Gulab Jamun. \n• **Dinner:** Kadhai Chicken / Veg Kofta, Mix Veg, Plain Paratha, Curd.",
+            fees: "💳 **My Fees:** \n• Term-II Tuition Balance: **₹0** (Paid - Receipt #Rec-88321)\n• Caution Deposit status: Maintained.\n• Convocation/Alumni fee due date: Sept 10th.",
+            electives: "📖 **Electives Selection:** Bidding Window for Term-IV Electives opens next Monday at 09:00 AM. Total bidding wallet balance allocated: **100 points**.",
+            documents: "📄 **Academic Documents Available:** \n1. Term-I Official Grade Sheet (Digitally Signed)\n2. No-Objection Certificate (NOC) Template\n3. Bonafide Student Certificate \n*(Type 'download [name]' to fetch)*",
+            security: "🛡️ **My Security Profile:** \n• Registered Vehicle: JH-05-XXXX (Car pass active)\n• Emergency Contact designated: Primary Guardian verified.\n• Hostel Room: Block-C, Room 402 Biometric lock calibrated.",
+            issues: "🪲 **My Issues / Tickets Log:** \n• Ticket #4021: 'Hostel Wi-Fi down' - **Resolved**\n• Ticket #4190: 'Water cooler maintenance' - <span class='text-amber-400 font-medium'>In Progress</span>"
+        };
+
+        chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = userInput.value.trim();
+            if (!text) return;
+            handleUserMessage(text);
+            userInput.value = '';
+        });
+
+        function sendQuickQuery(text) {
+            handleUserMessage(text);
+        }
+
+        function appendMessage(sender, content, isHtml = false) {
+            const messageWrapper = document.createElement('div');
+            messageWrapper.className = `flex items-start space-x-2 ${sender === 'user' ? 'justify-end' : ''}`;
+            
+            const avatar = sender === 'user' 
+                ? `<div class="w-6 h-6 rounded bg-slate-700 border border-slate-600 text-slate-300 flex items-center justify-center text-xs font-bold order-2 ml-2 shrink-0 mt-0.5">U</div>`
+                : `<div class="w-6 h-6 rounded bg-amber-500/20 border border-amber-500/30 text-amber-500 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">B</div>`;
+            
+            const bubbleClass = sender === 'user'
+                ? 'bg-amber-500 text-slate-950 rounded-2xl rounded-tr-none px-3.5 py-2 text-sm max-w-[85%] font-medium'
+                : 'bg-slate-800/80 text-slate-300 rounded-2xl rounded-tl-none px-3.5 py-2 text-sm max-w-[85%] whitespace-pre-line';
+
+            messageWrapper.innerHTML = `
+                ${avatar}
+                <div class="${bubbleClass}">
+                    ${content}
+                </div>
+            `;
+            
+            chatHistory.appendChild(messageWrapper);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        // Q&A Natural Language Parser Engine
+        function handleUserMessage(query) {
+            appendMessage('user', query);
+            
+            setTimeout(() => {
+                const cleanQuery = query.toLowerCase();
+                let reply = "";
+
+                // Checking text conditions matching all 12 architectural points
+                if (cleanQuery.includes('course') || cleanQuery.includes('subject') || cleanQuery.includes('class')) {
+                    reply = erpDatabase.courses;
+                } else if (cleanQuery.includes('schedule') || cleanQuery.includes('timetable') || cleanQuery.includes('time') || cleanQuery.includes('slot')) {
+                    reply = erpDatabase.schedule;
+                } else if (cleanQuery.includes('grade') || cleanQuery.includes('cgpa') || cleanQuery.includes('gpa') || cleanQuery.includes('result') || cleanQuery.includes('mark')) {
+                    reply = erpDatabase.grades;
+                } else if (cleanQuery.includes('specialization') || cleanQuery.includes('major') || cleanQuery.includes('minor')) {
+                    reply = erpDatabase.specialization;
+                } else if (cleanQuery.includes('leave') || cleanQuery.includes('holiday') || cleanQuery.includes('absent')) {
+                    reply = erpDatabase.leaves;
+                } else if (cleanQuery.includes('movement') || cleanQuery.includes('gate') || cleanQuery.includes('out-pass') || cleanQuery.includes('campus')) {
+                    reply = erpDatabase.movement;
+                } else if (cleanQuery.includes('mess') || cleanQuery.includes('menu') || cleanQuery.includes('food') || cleanQuery.includes('lunch') || cleanQuery.includes('dinner') || cleanQuery.includes('eat')) {
+                    reply = erpDatabase.mess;
+                } else if (cleanQuery.includes('fee') || cleanQuery.includes('payment') || cleanQuery.includes('dues') || cleanQuery.includes('tuition')) {
+                    reply = erpDatabase.fees;
+                } else if (cleanQuery.includes('elective') || cleanQuery.includes('bidding') || cleanQuery.includes('wallet')) {
+                    reply = erpDatabase.electives;
+                } else if (cleanQuery.includes('document') || cleanQuery.includes('certificate') || cleanQuery.includes('bonafide') || cleanQuery.includes('noc')) {
+                    reply = erpDatabase.documents;
+                } else if (cleanQuery.includes('security') || cleanQuery.includes('vehicle') || cleanQuery.includes('biometric') || cleanQuery.includes('room')) {
+                    reply = erpDatabase.security;
+                } else if (cleanQuery.includes('issue') || cleanQuery.includes('ticket') || cleanQuery.includes('complain') || cleanQuery.includes('bug')) {
+                    reply = erpDatabase.issues;
+                } else {
+                    reply = "❓ **Query Unclear:** I couldn't directly trace that intent to your active ERP modules. Try asking specific terms like: *'mess menu'*, *'cgpa'*, *'gate pass'*, *'leaves remaining'*, or *'my schedule'*!";
+                }
+
+                appendMessage('bot', reply, true);
+            }, 300);
+        }
+    </script>
+</body>
+</html>
